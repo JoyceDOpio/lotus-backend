@@ -1,0 +1,49 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ktor_app
+    depends_on:
+      - database
+    environment:
+      DATABASE_URL: .env:${DATABASE_URL}
+      DATABASE_USER: .env:${DATABASE_USER}
+      DATABASE_PASSWORD: .env:${DATABASE_PASSWORD}
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/app
+
+  database:
+    image: postgres:15
+    restart: always
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: .env:${POSTGRES_DB}
+      POSTGRES_USER: .env:${POSTGRES_USER}
+      POSTGRES_PASSWORD: .env:${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./scripts:/docker-entrypoint-initdb.d
+    env_file:
+      - .env
+
+  pgadmin:
+    image: dpage/pgadmin4:9.1.0
+    restart: always
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: .env:${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: .env:${PGADMIN_DEFAULT_PASSWORD}
+    depends_on:
+      - database
+    env_file:
+      - .env
+
+volumes:
+  db-data:

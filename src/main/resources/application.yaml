@@ -1,0 +1,15 @@
+ktor:
+  deployment:
+    port: 8080
+  application:
+    modules:
+      - com.eternalfairy.HttpKt.configureHttp
+      - com.eternalfairy.SerializationKt.configureSerialization
+      - com.eternalfairy.SecurityKt.configureSecurity
+      - com.eternalfairy.ResourcesKt.configureResources
+      - com.eternalfairy.RateLimitingKt.configureRateLimiting
+      - com.eternalfairy.PostgresKt.configurePostgres
+      - com.eternalfairy.ExposedKt.configureExposed
+      - com.eternalfairy.RequestValidationKt.configureRequestValidation
+      - com.eternalfairy.RoutingKt.configureRouting
+      - com.eternalfairy.MainKt.configureDependencies
