@@ -14,6 +14,6 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+*.properties
 .kotlinq/
 .env

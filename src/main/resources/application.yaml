@@ -1,15 +1,32 @@
 ktor:
   deployment:
-    port: 8080
+    port: ${KTOR_PORT}
   application:
     modules:
-      - com.eternalfairy.HttpKt.configureHttp
-      - com.eternalfairy.SerializationKt.configureSerialization
-      - com.eternalfairy.SecurityKt.configureSecurity
-      - com.eternalfairy.ResourcesKt.configureResources
-      - com.eternalfairy.RateLimitingKt.configureRateLimiting
-      - com.eternalfairy.PostgresKt.configurePostgres
-      - com.eternalfairy.ExposedKt.configureExposed
-      - com.eternalfairy.RequestValidationKt.configureRequestValidation
-      - com.eternalfairy.RoutingKt.configureRouting
-      - com.eternalfairy.MainKt.configureDependencies
+#      - com.eternalfairy.server.HttpKt.configureHttp
+#      - com.eternalfairy.server.SerializationKt.configureSerialization
+#      - com.eternalfairy.server.security.SecurityKt.configureSecurity
+#      - com.eternalfairy.server.ResourcesKt.configureResources
+#      - com.eternalfairy.server.RateLimitingKt.configureRateLimiting
+#      - com.eternalfairy.PostgresKt.configurePostgres
+#      - com.eternalfairy.server.ExposedKt.configureExposed
+#      - com.eternalfairy.server.RequestValidationKt.configureRequestValidation
+#      - com.eternalfairy.server.RoutingKt.configureRouting
+#      - com.eternalfairy.MainKt.configureDependencies
+      - com.eternalfairy.ApplicationKt.module
+
+aws:
+  cognitoClientAppId: ${COGNITO_CLIENT_APP_ID}
+  cognitoClientAppSecret: ${COGNITO_CLIENT_APP_SECRET}
+
+db:
+  url: ${DATABASE_URL}
+  user: ${DATABASE_USER}
+  password: ${DATABASE_PASSWORD}
+
+jwt:
+  audience: ${JWT_AUDIENCE}
+  domain: ${JWT_DOMAIN}
+  issuer: ${JWT_DOMAIN}
+  realm: ${JWT_REALM}
+  secret: ${JWT_SECRET}

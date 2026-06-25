@@ -1,4 +1,3 @@
-
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(ktorLibs.plugins.ktor)
@@ -48,6 +47,10 @@ dependencies {
     implementation(libs.exposed.dao)
     implementation(libs.exposed.kotlin.datetime)
 
-    implementation(awssdk.services.s3)
-    implementation(awssdk.services.cognitoidentityprovider)
+//    implementation(awssdk.services.s3)
+//    implementation(awssdk.services.cognitoidentityprovider)
+//    implementation(awssdk.services.amplify)
+
+    implementation("io.ktor:ktor-server-auth:3.5.0")
+    implementation("io.ktor:ktor-server-auth-jwt:3.5.0")
 }

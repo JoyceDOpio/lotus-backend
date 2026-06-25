@@ -4,7 +4,9 @@
 #ENTRYPOINT ["top", "-b"]
 
 # Build stage: Using Gradle with JDK 21
-FROM gradle:8.6-jdk21 AS build
+#FROM gradle:8.11-jdk21 AS build
+#FROM gradle:jdk26-corretto AS build
+FROM gradle:9-jdk26 AS build
 
 # Set working directory
 WORKDIR /app
@@ -20,7 +22,7 @@ COPY src ./src
 
 # Build the application
 # The --no-daemon flag ensures Gradle doesn't start a background process
-RUN gradle installDist --no-daemon --stacktrace
+RUN gradle installDist --no-daemon
 #RUN gradle build
 
 # Runtime stage: Corretto is a no-cost, production-ready distribution of the Open Java Development Kit (OpenJDK).

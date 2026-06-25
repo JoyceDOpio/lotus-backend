@@ -22,10 +22,10 @@ Here's a list of features included in this project:
 | [Request Validation](https://start.ktor.io/p/io.ktor/server-request-validation) | Adds validation for incoming requests |
 | [Sessions](https://start.ktor.io/p/io.ktor/server-sessions) | Adds support for persistent sessions through cookies or headers |
 | [CSRF](https://start.ktor.io/p/io.ktor/server-csrf) | Cross-site request forgery mitigation |
-| [Authentication](https://start.ktor.io/p/io.ktor/server-auth) | Provides extension point for handling the Authorization header |
-| [Authentication OAuth](https://start.ktor.io/p/io.ktor/server-auth-oauth) | Handles OAuth Bearer authentication scheme |
-| [Authentication JWT](https://start.ktor.io/p/io.ktor/server-auth-jwt) | Handles JSON Web Token (JWT) bearer authentication scheme |
-| [Authentication Basic](https://start.ktor.io/p/io.ktor/server-auth-basic) | Handles 'Basic' username / password authentication scheme |
+| [Authentication](https://start.ktor.io/p/io.ktor/server-security) | Provides extension point for handling the Authorization header |
+| [Authentication OAuth](https://start.ktor.io/p/io.ktor/server-security-oauth) | Handles OAuth Bearer authentication scheme |
+| [Authentication JWT](https://start.ktor.io/p/io.ktor/server-security-jwt) | Handles JSON Web Token (JWT) bearer authentication scheme |
+| [Authentication Basic](https://start.ktor.io/p/io.ktor/server-security-basic) | Handles 'Basic' username / password authentication scheme |
 | [HttpsRedirect](https://start.ktor.io/p/io.ktor/server-https-redirect) | Redirects insecure HTTP requests to the respective HTTPS endpoint |
 
 
@@ -40,4 +40,24 @@ If the server starts successfully, you'll see the following output:
 ```
 2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
 2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
+```
+
+## .env file
+```
+COGNITO_CLIENT_APP_ID=
+COGNITO_CLIENT_APP_SECRET=
+
+DATABASE_URL=
+DATABASE_USER=
+DATABASE_PASSWORD=
+
+KTOR_PORT=
+
+POSTGRES_DB=
+POSTGRES_USER=
+POSTGRES_PASSWORD=
+POSTGRES_PORT=
+
+PGADMIN_DEFAULT_EMAIL=
+PGADMIN_DEFAULT_PASSWORD=
 ```

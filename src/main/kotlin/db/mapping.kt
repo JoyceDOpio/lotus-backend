@@ -1,11 +1,13 @@
 package com.eternalfairy.db
 
-import com.eternalfairy.model.data.Activity
-import com.eternalfairy.model.data.Day
-import com.eternalfairy.model.data.Goal
-import com.eternalfairy.model.data.Task
-import com.eternalfairy.model.data.UserProfile
-import com.eternalfairy.model.data.VoiceNote
+import com.eternalfairy.domain.activity.Activity
+import com.eternalfairy.domain.day.Day
+import com.eternalfairy.domain.goal.Goal
+import com.eternalfairy.domain.PostgresObject
+import com.eternalfairy.domain.task.Task
+import com.eternalfairy.domain.user.User
+import com.eternalfairy.domain.userProfile.UserProfile
+import com.eternalfairy.domain.voiceNote.VoiceNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.Table
@@ -164,14 +166,44 @@ class TaskDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>)
     var pinned by TaskTable.pinned
 }
 
+object UserTable : UuidTable("users") {
+    //    @OptIn(ExperimentalUuidApi::class)
+//    val id = uuid("id").autoGenerate()
+    val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
+    //    val firstName = varchar("first_name", 100)
+//    val lastName = varchar("last_name", 100)
+//    val name = varchar("first_name", 100)
+    val email = varchar("email", 100)
+    val password = text("password").uniqueIndex()
+    val salt = text("salt").uniqueIndex()
+//    val cognitoSub = text("cognito_sub").uniqueIndex()
+}
+
+class UserDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
+    companion object : UuidEntityClass<UserDAO>(UserTable)
+
+//    @OptIn(ExperimentalUuidApi::class)
+//    var id by UserTable.id
+    @OptIn(ExperimentalUuidApi::class)
+    var createdAt by UserTable.createdAt
+    @OptIn(ExperimentalUuidApi::class)
+    var email by UserTable.email
+    @OptIn(ExperimentalUuidApi::class)
+    var password by UserTable.password
+    @OptIn(ExperimentalUuidApi::class)
+    var salt by UserTable.salt
+//    var cognitoSub by UserTable.cognitoSub
+}
+
 object UserProfileTable : UuidTable("user_profiles") {
 //    @OptIn(ExperimentalUuidApi::class)
 //    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
-    val firstName = varchar("first_name", 100)
-    val lastName = varchar("last_name", 100)
-    val email = varchar("email", 100)
-    val cognitoSub = varchar("cognito_sub", 500)
+    //    val firstName = varchar("first_name", 100)
+//    val lastName = varchar("last_name", 100)
+    val name = varchar("name", 100)
+//    val email = varchar("email", 100)
+//    val cognitoSub = text("cognito_sub").uniqueIndex()
 }
 
 class UserProfileDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
@@ -181,14 +213,16 @@ class UserProfileDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID
 //    var id by UserProfileTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by UserProfileTable.createdAt
+//    @OptIn(ExperimentalUuidApi::class)
+//    var firstName by UserProfileTable.firstName
+//    @OptIn(ExperimentalUuidApi::class)
+//    var lastName by UserProfileTable.lastName
     @OptIn(ExperimentalUuidApi::class)
-    var firstName by UserProfileTable.firstName
-    @OptIn(ExperimentalUuidApi::class)
-    var lastName by UserProfileTable.lastName
-    @OptIn(ExperimentalUuidApi::class)
-    var email by UserProfileTable.email
-    @OptIn(ExperimentalUuidApi::class)
-    var cognitoSub by UserProfileTable.cognitoSub
+    var name by UserProfileTable.name
+//    @OptIn(ExperimentalUuidApi::class)
+//    var email by UserProfileTable.email
+//    @OptIn(ExperimentalUuidApi::class)
+//    var cognitoSub by UserProfileTable.cognitoSub
 }
 
 object VoiceNoteTable : UuidTable("voice_notes") {
@@ -267,13 +301,30 @@ fun taskDaoToModel(dao: TaskDAO) = Task(
     pinned = dao.pinned
 )
 
+//@OptIn(ExperimentalUuidApi::class)
+//fun userProfileDaoToModel(dao: UserProfileDAO) = UserProfile(
+//    id = dao.id.value,
+////    firstName = dao.firstName,
+////    lastName = dao.lastName,
+//    name = dao.name,
+//    email = dao.email,
+//    cognitoSub = dao.cognitoSub
+//)
+
+@OptIn(ExperimentalUuidApi::class)
+fun userDaoToModel(dao: UserDAO) = PostgresObject(
+    id = dao.id.value,
+    data = User(
+        email = dao.email,
+        password = dao.password,
+        salt = dao.salt
+    )
+)
+
 @OptIn(ExperimentalUuidApi::class)
 fun userProfileDaoToModel(dao: UserProfileDAO) = UserProfile(
     id = dao.id.value,
-    firstName = dao.firstName,
-    lastName = dao.lastName,
-    email = dao.email,
-    cognitoSub = dao.cognitoSub
+    name = dao.name
 )
 
 @OptIn(ExperimentalUuidApi::class)
