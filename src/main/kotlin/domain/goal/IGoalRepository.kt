@@ -10,6 +10,8 @@ interface IGoalRepository {
     @OptIn(ExperimentalUuidApi::class)
     suspend fun getGoal(id: Uuid): Goal?
 
+    suspend fun getLastPriority(): Int?
+
     suspend fun insertGoal(goal: Goal)
 
     suspend fun updateGoal(goal: Goal): Int

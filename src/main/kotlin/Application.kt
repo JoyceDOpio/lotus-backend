@@ -17,10 +17,13 @@ import com.eternalfairy.server.routes.userProfileRoutes
 import com.eternalfairy.server.routes.userRoutes
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.*
+import io.ktor.server.auth.Authentication
+import io.ktor.server.auth.bearer
 import io.ktor.server.config.getAs
 import io.ktor.server.netty.EngineMain
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -61,6 +64,11 @@ fun Application.module() {
     install(ContentNegotiation) {
         json()
     }
+    install(Authentication) {
+        bearer {
+            // Configure bearer authentication
+        }
+    }
 
     val config = environment.config.getAs<Config>()
 
@@ -68,11 +76,13 @@ fun Application.module() {
     val dbUser = config.db.user
     val dbPassword = config.db.password
 
-    configureExposed(
-        databaseUrl = dbUrl,
-        databaseUser = dbUser,
-        databasePassword = dbPassword,
-    )
+    runBlocking {
+        configureExposed(
+            databaseUrl = dbUrl,
+            databaseUser = dbUser,
+            databasePassword = dbPassword,
+        )
+    }
 
     val jwtAudience = config.jwt.audience
     val jwtDomain = config.jwt.domain

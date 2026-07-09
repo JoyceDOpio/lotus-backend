@@ -11,6 +11,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import kotlinx.datetime.LocalDate
 import kotlin.uuid.ExperimentalUuidApi
@@ -22,6 +23,21 @@ fun Application.dayRoutes(
 ) {
     routing {
         authenticate("/day") {
+            delete("/{id}") {
+                val param = call.parameters["id"]
+                if (param == null) {
+                    call.respond(HttpStatusCode.BadRequest)
+                    return@delete
+                }
+
+                val id = Uuid.parse(param)
+                if (repository.deleteDay(id)) {
+                    call.respond(HttpStatusCode.NoContent)
+                } else {
+                    call.respond(HttpStatusCode.NotFound)
+                }
+            }
+
             get("/{date}") {
                 val param = call.parameters["date"]
 
@@ -42,29 +58,24 @@ fun Application.dayRoutes(
                     val day = call.receive<Day>()
                     repository.insertDay(day)
                     call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
+                } catch (e: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
+                } catch (e: JsonConvertException) {
                     call.respond(HttpStatusCode.BadRequest)
                 }
             }
 
-            delete("/{id}") {
-                val param = call.parameters["id"]
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@delete
-                }
-
-                val id = Uuid.parse(param)
-                if (repository.deleteDay(id)) {
+            put {
+                try {
+                    val day = call.receive<Day>()
+                    repository.updateDay(day)
                     call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+                } catch (e: IllegalStateException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } catch (e: JsonConvertException) {
+                    call.respond(HttpStatusCode.BadRequest)
                 }
             }
-
-            // TODO: Add update route
         }
     }
 }

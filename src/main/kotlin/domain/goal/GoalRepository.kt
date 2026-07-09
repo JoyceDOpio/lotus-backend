@@ -29,6 +29,11 @@ class GoalRepository: IGoalRepository {
             .firstOrNull()
     }
 
+    override suspend fun getLastPriority(): Int? {
+        // select max(priority) from tasks
+        TODO("Not yet implemented")
+    }
+
     override suspend fun insertGoal(goal: Goal): Unit = withTransaction {
         GoalDAO.Companion.new {
 //            id = goal.id

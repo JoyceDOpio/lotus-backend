@@ -11,6 +11,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import kotlinx.datetime.LocalDate
 import kotlin.uuid.ExperimentalUuidApi
@@ -22,6 +23,21 @@ fun Application.activityRoutes(
 ) {
     routing {
         authenticate("/activity") {
+            delete("/{id}") {
+                val param = call.parameters["id"]
+                if (param == null) {
+                    call.respond(HttpStatusCode.BadRequest)
+                    return@delete
+                }
+
+                val id = Uuid.parse(param)
+                if (repository.deleteActivity(id)) {
+                    call.respond(HttpStatusCode.NoContent)
+                } else {
+                    call.respond(HttpStatusCode.NotFound)
+                }
+            }
+
             get("/{day}") {
                 val param = call.parameters["day"]
 
@@ -55,29 +71,24 @@ fun Application.activityRoutes(
                     val activity = call.receive<Activity>()
                     repository.insertActivity(activity)
                     call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
+                } catch (e: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
+                } catch (e: JsonConvertException) {
                     call.respond(HttpStatusCode.BadRequest)
                 }
             }
 
-            delete("/{id}") {
-                val param = call.parameters["id"]
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@delete
-                }
-
-                val id = Uuid.parse(param)
-                if (repository.deleteActivity(id)) {
+            put {
+                try {
+                    val activity = call.receive<Activity>()
+                    repository.updateActivity(activity)
                     call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+                } catch (e: IllegalStateException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } catch (e: JsonConvertException) {
+                    call.respond(HttpStatusCode.BadRequest)
                 }
             }
-
-            // TODO: Add update route
         }
     }
 }

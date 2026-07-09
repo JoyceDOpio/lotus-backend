@@ -11,6 +11,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -21,40 +22,6 @@ fun Application.goalRoutes(
 ) {
     routing {
         authenticate("/goal") {
-            get("/{id}") {
-                val param = call.parameters["id"]
-
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@get
-                }
-
-                val id = Uuid.parse(param)
-                val goal = repository.getGoal(id)
-                goal?.let {
-                    call.respond(goal)
-                }// TODO: Handle null
-            }
-
-//            get("/lastPriority") {
-//                val priority = repository.getLastPriority()
-//                priority?.let {
-//                    call.respond(priority)
-//                }// TODO: Handle null
-//            }
-
-            post {
-                try {
-                    val goal = call.receive<Goal>()
-                    repository.insertGoal(goal)
-                    call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                }
-            }
-
             delete("/{id}") {
                 val param = call.parameters["id"]
                 if (param == null) {
@@ -70,7 +37,51 @@ fun Application.goalRoutes(
                 }
             }
 
-            // TODO: Add update route
+            get("/{id}") {
+                val param = call.parameters["id"]
+
+                if (param == null) {
+                    call.respond(HttpStatusCode.BadRequest)
+                    return@get
+                }
+
+                val id = Uuid.parse(param)
+                val goal = repository.getGoal(id)
+                goal?.let {
+                    call.respond(goal)
+                }// TODO: Handle null
+            }
+
+            get("/lastPriority") {
+                val priority = repository.getLastPriority()
+                priority?.let {
+                    call.respond(priority)
+                }// TODO: Handle null
+            }
+
+            post {
+                try {
+                    val goal = call.receive<Goal>()
+                    repository.insertGoal(goal)
+                    call.respond(HttpStatusCode.NoContent)
+                } catch (e: IllegalStateException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } catch (e: JsonConvertException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                }
+            }
+
+            put {
+                try {
+                    val goal = call.receive<Goal>()
+                    repository.updateGoal(goal)
+                    call.respond(HttpStatusCode.NoContent)
+                } catch (e: IllegalStateException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } catch (e: JsonConvertException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                }
+            }
         }
     }
 }

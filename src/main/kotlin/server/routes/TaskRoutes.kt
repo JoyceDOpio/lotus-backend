@@ -28,6 +28,21 @@ fun Application.taskRoutes(
 
     routing {
         authenticate("/task") {
+            delete("/{id}") {
+                val param = call.parameters["id"]
+                if (param == null) {
+                    call.respond(HttpStatusCode.BadRequest)
+                    return@delete
+                }
+
+                val id = Uuid.parse(param)
+                if (repository.deleteTask(id)) {
+                    call.respond(HttpStatusCode.NoContent)
+                } else {
+                    call.respond(HttpStatusCode.NotFound)
+                }
+            }
+
             get("/{day}") {
                 val param = call.parameters["day"]
 
@@ -56,11 +71,6 @@ fun Application.taskRoutes(
                 }// TODO: Handle null
             }
 
-            get("/withoutDate") {
-                val tasks = repository.getTasksWithoutDate()
-                call.respond(tasks)
-            }
-
             get("/lastPriority") {
                 val priority = repository.getLastPriority()
                 priority?.let {
@@ -68,35 +78,34 @@ fun Application.taskRoutes(
                 }// TODO: Handle null
             }
 
+            get("/withoutDate") {
+                val tasks = repository.getTasksWithoutDate()
+                call.respond(tasks)
+            }
+
             post {
                 try {
                     val task = call.receive<Task>()
                     repository.insertTask(task)
                     call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
+                } catch (e: IllegalStateException) {
                     call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
+                } catch (e: JsonConvertException) {
                     call.respond(HttpStatusCode.BadRequest)
                 }
             }
 
-            delete("/{id}") {
-                val param = call.parameters["id"]
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@delete
-                }
-
-                val id = Uuid.parse(param)
-                if (repository.deleteTask(id)) {
+            put {
+                try {
+                    val task = call.receive<Task>()
+                    repository.updateTask(task)
                     call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+                } catch (e: IllegalStateException) {
+                    call.respond(HttpStatusCode.BadRequest)
+                } catch (e: JsonConvertException) {
+                    call.respond(HttpStatusCode.BadRequest)
                 }
             }
-
-            // TODO: Add update route
-
         }
     }
 
