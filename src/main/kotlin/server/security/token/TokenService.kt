@@ -1,6 +1,4 @@
-package com.eternalfairy.server.security.token
-
-import com.eternalfairy.auth.token.TokenConfig
+package server.security.token
 
 interface TokenService {
     fun generateToken(

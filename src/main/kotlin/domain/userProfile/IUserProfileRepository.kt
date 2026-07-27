@@ -1,18 +1,15 @@
-package com.eternalfairy.domain.userProfile
+package domain.userProfile
 
-import com.eternalfairy.domain.PostgresObject
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 interface IUserProfileRepository {
     @OptIn(ExperimentalUuidApi::class)
-    suspend fun deleteUserProfile(id: Uuid): Boolean
+    suspend fun addUserProfile(id: Uuid, userProfile: UserProfile)
 
-    suspend fun insertUserProfile(userProfile: UserProfile)
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun editUserProfile(id: Uuid, userProfile: UserProfile): Int
 
     @OptIn(ExperimentalUuidApi::class)
     suspend fun getUserProfile(id: Uuid): UserProfile?
-
-//    suspend fun updateUserProfile(userProfile: UserProfile): Int
-    suspend fun updateUserProfile(postgresObject: UserProfile): Int
 }

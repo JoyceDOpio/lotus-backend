@@ -1,42 +1,26 @@
-package com.eternalfairy.server.security
+package server.security
 
+import Config
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.eternalfairy.auth.token.TokenConfig
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
-import io.ktor.server.auth.authentication
+import io.ktor.server.auth.Authentication
 import io.ktor.server.auth.jwt.JWTPrincipal
 import io.ktor.server.auth.jwt.jwt
-import io.ktor.server.plugins.csrf.CSRF
+import io.ktor.server.config.getAs
 
-fun Application.configureSecurity(
-    jwtAudience: String,
-    jwtDomain: String,
-    jwtRealm: String,
-    jwtSecret: String,
-    config: TokenConfig
-) {
-    install(CSRF) {
-        // tests Origin is an expected value
-        allowOrigin("http://localhost:8080")
-    
-        // tests Origin matches Host header
-        originMatchesHost()
-    
-        // custom header checks
-        checkHeader("X-CSRF-Token")
-    }
+fun Application.configureSecurity() {
+    val config = environment.config.getAs<Config>()
 
-//    val config = environment.config.getAs<Config>()
-//
-//    val jwtAudience = config.jwt.jwtAudience
-//    val jwtDomain = config.jwt.jwtDomain
-//    val jwtRealm = config.jwt.jwtRealm
-//    val jwtSecret = config.jwt.jwtSecret
+    val jwtAudience = config.jwt.audience
+    val jwtDomain = config.jwt.domain
+    val jwtIssuer = config.jwt.issuer
+    val jwtRealm = config.jwt.realm
+    val jwtSecret = config.jwt.secret
 
-    authentication {
-        jwt {
+    install (Authentication) {
+        jwt ("auth-jwt") {
             realm = jwtRealm
             verifier(
                 JWT
@@ -50,47 +34,4 @@ fun Application.configureSecurity(
             }
         }
     }
-
-//    authentication {
-//        oauth("auth-oauth-google") {
-//            urlProvider = { "http://localhost:8080/callback" }
-//            providerLookup = {
-//                OAuthServerSettings.OAuth2ServerSettings(
-//                    name = "google",
-//                    authorizeUrl = "https://accounts.google.com/o/oauth2/auth",
-//                    accessTokenUrl = "https://accounts.google.com/o/oauth2/token",
-//                    requestMethod = HttpMethod.Post,
-//                    clientId = System.getenv("GOOGLE_CLIENT_ID"),
-//                    clientSecret = System.getenv("GOOGLE_CLIENT_SECRET"),
-//                    defaultScopes = listOf("https://www.googleapis.com/auth/userinfo.profile")
-//                )
-//            }
-//            client = HttpClient(Apache)
-//        }
-//    }
-//    authentication {
-//        basic(name = "myauth1") {
-//            realm = "Ktor Server"
-//            validate { credentials ->
-//                if (credentials.name == credentials.password) {
-//                    UserIdPrincipal(credentials.name)
-//                } else {
-//                    null
-//                }
-//            }
-//        }
-//
-//        form(name = "myauth2") {
-//            userParamName = "user"
-//            passwordParamName = "password"
-//            challenge {
-//                /**/
-//            }
-//        }
-//    }
-//    install(Sessions) {
-//        cookie<MySession>("MY_SESSION") {
-//            cookie.extensions["SameSite"] = "lax"
-//        }
-//    }
 }

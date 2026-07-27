@@ -1,4 +1,4 @@
-package com.eternalfairy.server.security.token
+package server.security.token
 
 data class TokenClaim(
     val name: String,

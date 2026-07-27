@@ -1,4 +1,4 @@
-package com.eternalfairy.domain.voiceNote
+package domain.voiceNote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -9,10 +9,6 @@ import kotlin.uuid.Uuid
 @Serializable
 data class VoiceNote @OptIn(ExperimentalUuidApi::class) constructor(
     val id: Uuid,
-//    @SerialName("created_at")
-//    val createdAt: String? = null,
-//    @SerialName("user_id")
-//    val userId: String,
     val uri: String,
     val duration: Long,
     @SerialName("recorded_at")

@@ -1,160 +1,237 @@
-package com.eternalfairy.server.routes
+package server.routes
 
-import com.eternalfairy.domain.task.ITaskRepository
-import com.eternalfairy.domain.task.Task
+import domain.day.Day
+import domain.day.IDayRepository
+import domain.task.ITaskRepository
+import domain.task.Task
 import io.ktor.http.*
 import io.ktor.serialization.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.jwt.JWTPrincipal
+import io.ktor.server.auth.principal
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 
 @OptIn(ExperimentalUuidApi::class)
-//suspend fun Application.taskRoutes() {
 fun Application.taskRoutes(
-    repository: ITaskRepository
+    dayRepository: IDayRepository,
+    taskRepository: ITaskRepository
 ) {
-//    val taskRepository = dependencies.resolve<TaskRepository>()
-//    val userProfileRepository = dependencies.resolve<UserProfileRepository>()
-
-//    install(ContentNegotiation) {
-//        json()
-//    }
-
     routing {
-        authenticate("/task") {
-            delete("/{id}") {
-                val param = call.parameters["id"]
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@delete
+        authenticate("auth-jwt") {
+            route("/task") {
+                delete() {
+                    val queryParam = call.request.queryParameters["id"]
+                    if (queryParam == null) {
+                        call.respond(HttpStatusCode.BadRequest)
+                        return@delete
+                    }
+
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
+
+                        userId?.let {
+                            val id = Uuid.parse(queryParam)
+                            val taskToBeDeleted = taskRepository.getTask(
+                                userId = Uuid.parse(userId),
+                                id = id
+                            )
+
+                            if (taskToBeDeleted != null) {
+                                val wasTaskSuccessfullyDeleted = taskRepository.deleteTask(
+                                    userId = Uuid.parse(userId),
+                                    id = id)
+
+                                if (wasTaskSuccessfullyDeleted) call.respond(HttpStatusCode.NoContent)
+                            } else {
+                                call.respond(HttpStatusCode.NotFound)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
 
-                val id = Uuid.parse(param)
-                if (repository.deleteTask(id)) {
-                    call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+                get() {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
+
+                        userId?.let {
+                            val queryParam = call.request.queryParameters["id"]
+
+                            if (queryParam == null) {
+                                call.respond(HttpStatusCode.BadRequest)
+                                return@get
+                            }
+
+                            val id = Uuid.parse(queryParam)
+                            val task = taskRepository.getTask(
+                                userId = Uuid.parse(userId),
+                                id = id
+                            )
+                            task?.let {
+                                call.respond(task)
+                            }// TODO: Handle null
+                        }
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
+                }
+
+                post {
+                    try {
+                        println("post")
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
+                        println("userId: $userId")
+
+                        userId?.let {
+                            val task = call.receive<Task>()
+                            println("task: $task")
+
+                            task.date?.let {
+                                // Check if date exists in days
+                                val day = dayRepository.getDay(
+                                    userId = Uuid.parse(userId),
+                                    date = task.date
+                                )
+
+                                println(LocalTime(13, 30).toString())
+
+                                if (day == null) {
+                                    dayRepository.addDay(
+                                        userIdValue = Uuid.parse(userId),
+                                        day = Day(
+                                            id = Uuid.random(),
+                                            date = task.date,
+                                            activeTimeStart = LocalTime.parse("06:00"),// TODO: Read the time value from settings
+                                            activeTimeEnd = LocalTime.parse("21:00")// TODO: Read the time value from settings
+                                        )
+                                    )
+                                }
+                            }
+
+                            taskRepository.addTask(
+                                userIdValue = Uuid.parse(userId),
+                                task = task
+                            )
+                            call.respond(HttpStatusCode.NoContent)
+                        }
+                    } catch (e: IllegalStateException) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    } catch (e: JsonConvertException) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
+                    catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
+                }
+
+                put {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
+
+                        userId?.let {
+                            val task = call.receive<Task>()
+                            println("task: $task")
+                            taskRepository.editTask(
+                                userId = Uuid.parse(userId),
+                                task = task
+                            )
+                            call.respond(HttpStatusCode.NoContent)
+                        }
+                    } catch (e: IllegalStateException) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    } catch (e: JsonConvertException) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
             }
 
-            get("/{day}") {
-                val param = call.parameters["day"]
+            route("/tasks") {
+                get() {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
+                        println("userId: $userId")
 
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@get
+                        userId?.let {
+                            val queryParam = call.request.queryParameters["day"]
+                            println("day: $queryParam")
+
+                            if (queryParam == null) {
+                                call.respond(HttpStatusCode.BadRequest)
+                                return@get
+                            }
+
+                            val day = LocalDate.parse(queryParam)
+                            val tasks = taskRepository.getTasksPerDay(
+                                userId = Uuid.parse(userId),
+                                date = day
+                            )
+                            call.respond(tasks)
+                        }
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
 
-                val day = LocalDate.parse(param)
-                val tasks = repository.getTasksPerDay(day)
-                call.respond(tasks)
-            }
+                get("/last-priority") {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
 
-            get("/{id}") {
-                val param = call.parameters["id"]
+                        userId?.let {
+                            val priority = taskRepository.getLastPriority(
+                                userId = Uuid.parse(userId)
+                            )
+                            call.respond(priority)
+                        }
 
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@get
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
 
-                val id = Uuid.parse(param)
-                val task = repository.getTask(id)
-                task?.let {
-                    call.respond(task)
-                }// TODO: Handle null
-            }
+                get("/without-date") {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
 
-            get("/lastPriority") {
-                val priority = repository.getLastPriority()
-                priority?.let {
-                    call.respond(priority)
-                }// TODO: Handle null
-            }
-
-            get("/withoutDate") {
-                val tasks = repository.getTasksWithoutDate()
-                call.respond(tasks)
-            }
-
-            post {
-                try {
-                    val task = call.receive<Task>()
-                    repository.insertTask(task)
-                    call.respond(HttpStatusCode.NoContent)
-                } catch (e: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                } catch (e: JsonConvertException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                }
-            }
-
-            put {
-                try {
-                    val task = call.receive<Task>()
-                    repository.updateTask(task)
-                    call.respond(HttpStatusCode.NoContent)
-                } catch (e: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                } catch (e: JsonConvertException) {
-                    call.respond(HttpStatusCode.BadRequest)
+                        userId?.let {
+                            val tasks = taskRepository.getTasksWithoutDate(
+                                userId = Uuid.parse(userId)
+                            )
+                            call.respond(tasks)
+                        }
+                    } catch (e: Exception) {
+                        println("e: $e")
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
             }
         }
     }
-
-//    routing {
-//        val config = environment.config.getAs<Config>()
-//
-//        val clientId = config.aws.cognitoClientAppId
-//        val clientSecret = config.aws.cognitoClientAppSecret
-//
-//        authenticate("server/security") {
-//            post("/signup") {
-//                try {
-//                    val user = call.receive<User>()
-//                    val auth = Auth()
-//                    val cognitoResponse = auth.signUp(
-//                        clientIdVal = clientId,
-//                        secretKey = clientSecret,
-////                        userName = ,
-//                        passwordVal = user.password,
-//                        email = user.email
-//                    )
-////                    call.respond(HttpStatusCode.NoContent)
-//
-//                    val cognitoUserSub = cognitoResponse.userSub
-//
-//                    if (cognitoUserSub == null) throw CognitoException()
-//
-//                    // Create user profile
-//                    userProfileRepository.insertUserProfile(
-//                        UserProfile(
-////                            firstName = ""
-////                            lastName = "",
-//                            name = user.name,
-//                            email = user.email,
-//                            cognitoSub = cognitoUserSub
-//                        )
-//                    )
-//
-//                    call.respondText("Signup successful. Please verify your email")
-//                } catch (e: IllegalStateException) {
-//                    call.respond(HttpStatusCode.BadRequest)
-//                } catch (e: JsonConvertException) {
-//                    call.respond(HttpStatusCode.BadRequest)
-//                } catch (e: CognitoException) {
-//                    call.respond(e.message as Any)
-//                }
-//            }
-//        }
-//
-//
-//    }
 }

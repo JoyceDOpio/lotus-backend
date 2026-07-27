@@ -1,4 +1,4 @@
-package com.eternalfairy.auth.token
+package server.security.token
 
 data class TokenConfig(
     val issuer: String,

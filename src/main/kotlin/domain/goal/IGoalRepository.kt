@@ -1,18 +1,24 @@
-package com.eternalfairy.domain.goal
+package domain.goal
 
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 interface IGoalRepository {
     @OptIn(ExperimentalUuidApi::class)
-    suspend fun deleteGoal(id: Uuid): Boolean
+    suspend fun addGoal(userIdValue: Uuid, goal: Goal)
 
     @OptIn(ExperimentalUuidApi::class)
-    suspend fun getGoal(id: Uuid): Goal?
+    suspend fun deleteGoal(userId: Uuid, id: Uuid): Boolean
 
-    suspend fun getLastPriority(): Int?
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun editGoal(userId: Uuid, goal: Goal): Int
 
-    suspend fun insertGoal(goal: Goal)
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun getGoal(userId: Uuid, id: Uuid): Goal?
 
-    suspend fun updateGoal(goal: Goal): Int
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun getGoals(userId: Uuid): List<Goal>
+
+    @OptIn(ExperimentalUuidApi::class)
+    suspend fun getLastPriority(userId: Uuid): Int
 }

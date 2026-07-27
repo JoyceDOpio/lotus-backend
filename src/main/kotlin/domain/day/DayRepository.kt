@@ -1,11 +1,11 @@
-package com.eternalfairy.domain.day
+package domain.day
 
-import com.eternalfairy.db.DayDAO
-import com.eternalfairy.db.DayTable
-import com.eternalfairy.db.dayDaoToModel
-import com.eternalfairy.db.withTransaction
-import com.eternalfairy.domain.day.IDayRepository
+import db.DayDAO
+import db.DayTable
+import db.dayDaoToModel
+import db.withTransaction
 import kotlinx.datetime.LocalDate
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.r2dbc.update
@@ -14,26 +14,9 @@ import kotlin.uuid.Uuid
 
 class DayRepository: IDayRepository {
     @OptIn(ExperimentalUuidApi::class)
-    override suspend fun deleteDay(id: Uuid): Boolean = withTransaction {
-        val rowsDeleted = DayTable.deleteWhere {
-            DayTable.id eq id
-        }
-        rowsDeleted == 1
-    }
-
-    override suspend fun getDay(date: LocalDate): Day? = withTransaction {
-        DayDAO.Companion
-            .find { (DayTable.dayDate eq date) }
-            .limit(1)
-            .map(::dayDaoToModel)
-            .firstOrNull()
-    }
-
-    override suspend fun insertDay(day: Day): Unit = withTransaction {
-        DayDAO.Companion.new {
-//            id = day.id
-//            createdAt = // TODO: insert timestamp with time zone
-//            userId = // TODO: insert user id
+    override suspend fun addDay(userIdValue: Uuid, day: Day): Unit = withTransaction {
+        DayDAO.new(day.id) {
+            userId = userIdValue
             dayDate = day.date
             activeTimeStart = day.activeTimeStart
             activeTimeEnd = day.activeTimeEnd
@@ -43,13 +26,30 @@ class DayRepository: IDayRepository {
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    override suspend fun updateDay(day: Day) = withTransaction {
-        DayTable.update({ DayTable.id eq day.id }) {
+    override suspend fun deleteDay(userId: Uuid, id: Uuid): Boolean = withTransaction {
+        val rowsDeleted = DayTable.deleteWhere {
+            (DayTable.userId eq userId) and (DayTable.id eq id)
+        }
+        rowsDeleted == 1
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    override suspend fun editDay(userId: Uuid, day: Day) = withTransaction {
+        DayTable.update({ (DayTable.userId eq userId) and (DayTable.id eq day.id) }) {
             it[dayDate] = day.date
             it[activeTimeStart] = day.activeTimeStart
             it[activeTimeEnd] = day.activeTimeEnd
             it[activeTimeEnd] = day.activeTimeEnd
             it[actualActiveTimeEnd] = day.actualActiveTimeEnd
         }
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    override suspend fun getDay(userId: Uuid, date: LocalDate): Day? = withTransaction {
+        DayDAO.Companion
+            .find { (DayTable.userId eq userId) and (DayTable.dayDate eq date) }
+            .limit(1)
+            .map(::dayDaoToModel)
+            .firstOrNull()
     }
 }

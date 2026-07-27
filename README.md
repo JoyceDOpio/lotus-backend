@@ -30,11 +30,13 @@ Here's a list of features included in this project:
 
 
 ## Building & Running
-To build or run the project, use one of the following tasks:
+To build or run the project, run:
 
 
-| Task | Description |
-|------|-------------|
+```
+docker compose up
+```
+
 
 If the server starts successfully, you'll see the following output:
 ```
@@ -60,4 +62,27 @@ POSTGRES_PORT=
 
 PGADMIN_DEFAULT_EMAIL=
 PGADMIN_DEFAULT_PASSWORD=
+```
+
+# Heroku
+### Procfile file
+Needed for Heroku deployment
+
+Create a file called Procfile without any extensions. Inside it type:
+
+```
+web: ./build/install/ktor-get-started-sample/bin/ktor-get-started-sample
+```
+
+You might need to replace ```ktor-get-started-sample``` with your project name.
+
+https://ktor.io/docs/heroku.html#java-version
+
+### Java version
+By default, Heroku uses Java 25 to run your application. If your Ktor application is compiled with a different Java version, you need to specify it explicitly to avoid deployment failures.
+
+To specify the Java version, create a system.properties file in your project's root folder with the following content:
+
+```
+java.runtime.version=21
 ```

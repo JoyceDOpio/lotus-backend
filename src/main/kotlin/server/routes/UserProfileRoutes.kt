@@ -1,16 +1,18 @@
-package com.eternalfairy.server.routes
+package server.routes
 
-import com.eternalfairy.domain.userProfile.IUserProfileRepository
-import com.eternalfairy.domain.userProfile.UserProfile
+import domain.userProfile.IUserProfileRepository
+import domain.userProfile.UserProfile
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.JsonConvertException
 import io.ktor.server.application.Application
 import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.jwt.JWTPrincipal
+import io.ktor.server.auth.principal
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
-import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -20,43 +22,44 @@ fun Application.userProfileRoutes(
     repository: IUserProfileRepository
 ) {
     routing {
-        authenticate("/user-profile") {
-            get("/{id}") {
-                val param = call.parameters["id"]
+        authenticate("auth-jwt") {
+            route("/user-profile") {
+                get() {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
 
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@get
+                        userId?.let {
+                            val userProfile = repository.getUserProfile(Uuid.parse(userId))
+                            userProfile?.let {
+                                call.respond(userProfile)
+                            }// TODO: Handle null
+                        }
+                    } catch (e: Exception) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
 
-                val id = Uuid.parse(param)
-                val userProfile = repository.getUserProfile(id)
-                userProfile?.let {
-                    call.respond(userProfile)
-                }// TODO: Handle null
-            }
+                put {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
 
-            post {
-                try {
-                    val userProfile = call.receive<UserProfile>()
-                    repository.insertUserProfile(userProfile)
-                    call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                }
-            }
-
-            put {
-                try {
-                    val userProfile = call.receive<UserProfile>()
-                    repository.updateUserProfile(userProfile)
-                    call.respond(HttpStatusCode.NoContent)
-                } catch (ex: IllegalStateException) {
-                    call.respond(HttpStatusCode.BadRequest)
-                } catch (ex: JsonConvertException) {
-                    call.respond(HttpStatusCode.BadRequest)
+                        userId?.let {
+                            val userProfile = call.receive<UserProfile>()
+                            repository.editUserProfile(
+                                id = Uuid.parse(userId),
+                                userProfile = userProfile
+                            )
+                            call.respond(HttpStatusCode.NoContent)
+                        }
+                    } catch (e: IllegalStateException) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    } catch (e: JsonConvertException) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    } catch (e: Exception) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
             }
         }

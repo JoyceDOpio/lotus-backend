@@ -1,16 +1,14 @@
-package com.eternalfairy.server.routes
+package server.routes
 
-import com.eternalfairy.domain.user.IUserRepository
-import com.eternalfairy.domain.user.User
-import com.eternalfairy.domain.userProfile.UserProfile
+import domain.user.IUserRepository
 import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.JsonConvertException
 import io.ktor.server.application.Application
 import io.ktor.server.auth.authenticate
-import io.ktor.server.request.receive
+import io.ktor.server.auth.jwt.JWTPrincipal
+import io.ktor.server.auth.principal
 import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
-import io.ktor.server.routing.put
+import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -20,33 +18,25 @@ fun Application.userRoutes(
     repository: IUserRepository
 ) {
     routing {
-        authenticate("/user") {
-            delete("/{id}") {
-                val param = call.parameters["id"]
-                if (param == null) {
-                    call.respond(HttpStatusCode.BadRequest)
-                    return@delete
-                }
+        authenticate("auth-jwt") {
+            route("/user") {
+                delete() {
+                    try {
+                        val principal = call.principal<JWTPrincipal>()
+                        val userId = principal?.getClaim("userId", String::class)
 
-                val id = Uuid.parse(param)
-                if (repository.deleteUser(id)) {
-                    call.respond(HttpStatusCode.NoContent)
-                } else {
-                    call.respond(HttpStatusCode.NotFound)
+                        userId?.let {
+                            if (repository.deleteUser(Uuid.parse(userId))) {
+                                call.respond(HttpStatusCode.NoContent)
+                            } else {
+                                call.respond(HttpStatusCode.NotFound)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    }
                 }
             }
-
-//            put {
-//                try {
-//                    val user = call.receive<User>()
-//                    repository.updateUser(user)
-//                    call.respond(HttpStatusCode.NoContent)
-//                } catch (ex: IllegalStateException) {
-//                    call.respond(HttpStatusCode.BadRequest)
-//                } catch (ex: JsonConvertException) {
-//                    call.respond(HttpStatusCode.BadRequest)
-//                }
-//            }
         }
     }
 }

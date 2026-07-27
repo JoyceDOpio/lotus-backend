@@ -1,54 +1,40 @@
-package com.eternalfairy.db
+package db
 
-import com.eternalfairy.domain.activity.Activity
-import com.eternalfairy.domain.day.Day
-import com.eternalfairy.domain.goal.Goal
-import com.eternalfairy.domain.PostgresObject
-import com.eternalfairy.domain.task.Task
-import com.eternalfairy.domain.user.User
-import com.eternalfairy.domain.userProfile.UserProfile
-import com.eternalfairy.domain.voiceNote.VoiceNote
+import domain.activity.Activity
+import domain.day.Day
+import domain.goal.Goal
+import domain.task.Task
+import domain.user.User
+import domain.userProfile.UserProfile
+import domain.voiceNote.VoiceNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
-import org.jetbrains.exposed.v1.core.dao.id.IdTable
-import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.core.dao.id.UuidTable
-import org.jetbrains.exposed.v1.core.dao.id.java.UUIDTable
-import org.jetbrains.exposed.v1.dao.IntEntity
-import org.jetbrains.exposed.v1.dao.IntEntityClass
 import org.jetbrains.exposed.v1.dao.UuidEntity
 import org.jetbrains.exposed.v1.dao.UuidEntityClass
-import org.jetbrains.exposed.v1.dao.java.UUIDEntity
-import org.jetbrains.exposed.v1.dao.java.UUIDEntityClass
 import kotlin.uuid.ExperimentalUuidApi
 import org.jetbrains.exposed.v1.datetime.*
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.inTopLevelSuspendTransaction
-import java.util.UUID
 import kotlin.uuid.Uuid
 
 object ActivityTable : UuidTable("activities") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     @OptIn(ExperimentalUuidApi::class)
-    val userId = uuid("id").references(UserProfileTable.id)
+    val userId = uuid("user_id").references(UserProfileTable.id)
     val activityDate = date("activity_date")
     val startTime = time("start_time")
     val endTime = time("end_time").nullable()
     val title = varchar("title", 50)
     val note = text("note").nullable()
     @OptIn(ExperimentalUuidApi::class)
-    val mainActivityId = uuid("main_activity_id").nullable()
+    val mainActivityId = uuid("main_activity_id").references(id).nullable()
 }
 
 class ActivityDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<ActivityDAO>(ActivityTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by ActivityTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by ActivityTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
@@ -68,11 +54,9 @@ class ActivityDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uu
 }
 
 object DayTable : UuidTable("days") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     @OptIn(ExperimentalUuidApi::class)
-    val userId = uuid("id").references(UserProfileTable.id)
+    val userId = uuid("user_id").references(UserProfileTable.id)
     val dayDate = date("day_date")
     val activeTimeStart = time("active_time_start")
     val activeTimeEnd = time("active_time_end")
@@ -83,10 +67,8 @@ object DayTable : UuidTable("days") {
 class DayDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<DayDAO>(DayTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by DayTable.id
-@OptIn(ExperimentalUuidApi::class)
-var createdAt by DayTable.createdAt
+    @OptIn(ExperimentalUuidApi::class)
+    var createdAt by DayTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
     var userId by DayTable.userId
     @OptIn(ExperimentalUuidApi::class)
@@ -102,22 +84,18 @@ var createdAt by DayTable.createdAt
 }
 
 object GoalTable : UuidTable("goals") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     @OptIn(ExperimentalUuidApi::class)
-    val userId = uuid("id").references(UserProfileTable.id)
+    val userId = uuid("user_id").references(UserProfileTable.id)
     val title = varchar("title", 50)
-    val priority = integer("priority").nullable()
+    val priority = integer("priority")
 }
 
 class GoalDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<GoalDAO>(GoalTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by GoalTable.id
-@OptIn(ExperimentalUuidApi::class)
-var createdAt by GoalTable.createdAt
+    @OptIn(ExperimentalUuidApi::class)
+    var createdAt by GoalTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
     var userId by GoalTable.userId
     @OptIn(ExperimentalUuidApi::class)
@@ -127,11 +105,9 @@ var createdAt by GoalTable.createdAt
 }
 
 object TaskTable : UuidTable("tasks") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     @OptIn(ExperimentalUuidApi::class)
-    val userId = uuid("id").references(UserProfileTable.id)
+    val userId = uuid("user_id").references(UserProfileTable.id)
     val taskDate = date("task_date").nullable()
     val startTime = time("start_time").nullable()
     val endTime = time("end_time").nullable()
@@ -144,8 +120,6 @@ object TaskTable : UuidTable("tasks") {
 class TaskDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<TaskDAO>(TaskTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by TaskTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by TaskTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
@@ -167,23 +141,15 @@ class TaskDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>)
 }
 
 object UserTable : UuidTable("users") {
-    //    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
-    //    val firstName = varchar("first_name", 100)
-//    val lastName = varchar("last_name", 100)
-//    val name = varchar("first_name", 100)
     val email = varchar("email", 100)
-    val password = text("password").uniqueIndex()
-    val salt = text("salt").uniqueIndex()
-//    val cognitoSub = text("cognito_sub").uniqueIndex()
+    val password = varchar("password", 150)
+    val salt = varchar("salt", 150)
 }
 
 class UserDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<UserDAO>(UserTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by UserTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by UserTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
@@ -192,45 +158,30 @@ class UserDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>)
     var password by UserTable.password
     @OptIn(ExperimentalUuidApi::class)
     var salt by UserTable.salt
-//    var cognitoSub by UserTable.cognitoSub
 }
 
+
+@OptIn(ExperimentalUuidApi::class)
+//object UserProfileTable : Table("user_profiles") {
 object UserProfileTable : UuidTable("user_profiles") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
-    //    val firstName = varchar("first_name", 100)
-//    val lastName = varchar("last_name", 100)
     val name = varchar("name", 100)
-//    val email = varchar("email", 100)
-//    val cognitoSub = text("cognito_sub").uniqueIndex()
 }
 
+@OptIn(ExperimentalUuidApi::class)
 class UserProfileDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<UserProfileDAO>(UserProfileTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by UserProfileTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by UserProfileTable.createdAt
-//    @OptIn(ExperimentalUuidApi::class)
-//    var firstName by UserProfileTable.firstName
-//    @OptIn(ExperimentalUuidApi::class)
-//    var lastName by UserProfileTable.lastName
     @OptIn(ExperimentalUuidApi::class)
     var name by UserProfileTable.name
-//    @OptIn(ExperimentalUuidApi::class)
-//    var email by UserProfileTable.email
-//    @OptIn(ExperimentalUuidApi::class)
-//    var cognitoSub by UserProfileTable.cognitoSub
 }
 
 object VoiceNoteTable : UuidTable("voice_notes") {
-//    @OptIn(ExperimentalUuidApi::class)
-//    val id = uuid("id").autoGenerate()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     @OptIn(ExperimentalUuidApi::class)
-    val userId = uuid("id").references(UserProfileTable.id)
+    val userId = uuid("user_id").references(UserProfileTable.id)
     val uri = varchar("uri", 50)
     val duration = long("duration")
     val recordedAt = timestamp("recorded_at")
@@ -241,8 +192,6 @@ object VoiceNoteTable : UuidTable("voice_notes") {
 class VoiceNoteDAO @OptIn(ExperimentalUuidApi::class) constructor(id: EntityID<Uuid>) : UuidEntity(id) {
     companion object : UuidEntityClass<VoiceNoteDAO>(VoiceNoteTable)
 
-//    @OptIn(ExperimentalUuidApi::class)
-//    var id by VoiceNoteTable.id
     @OptIn(ExperimentalUuidApi::class)
     var createdAt by VoiceNoteTable.createdAt
     @OptIn(ExperimentalUuidApi::class)
@@ -301,29 +250,16 @@ fun taskDaoToModel(dao: TaskDAO) = Task(
     pinned = dao.pinned
 )
 
-//@OptIn(ExperimentalUuidApi::class)
-//fun userProfileDaoToModel(dao: UserProfileDAO) = UserProfile(
-//    id = dao.id.value,
-////    firstName = dao.firstName,
-////    lastName = dao.lastName,
-//    name = dao.name,
-//    email = dao.email,
-//    cognitoSub = dao.cognitoSub
-//)
-
 @OptIn(ExperimentalUuidApi::class)
-fun userDaoToModel(dao: UserDAO) = PostgresObject(
+fun userDaoToModel(dao: UserDAO) = User(
     id = dao.id.value,
-    data = User(
-        email = dao.email,
-        password = dao.password,
-        salt = dao.salt
-    )
+    email = dao.email,
+    password = dao.password,
+    salt = dao.salt
 )
 
 @OptIn(ExperimentalUuidApi::class)
 fun userProfileDaoToModel(dao: UserProfileDAO) = UserProfile(
-    id = dao.id.value,
     name = dao.name
 )
 

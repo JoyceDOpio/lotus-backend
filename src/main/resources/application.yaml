@@ -1,23 +1,20 @@
 ktor:
+  development: true
   deployment:
     port: ${KTOR_PORT}
   application:
     modules:
-#      - com.eternalfairy.server.HttpKt.configureHttp
-#      - com.eternalfairy.server.SerializationKt.configureSerialization
-#      - com.eternalfairy.server.security.SecurityKt.configureSecurity
-#      - com.eternalfairy.server.ResourcesKt.configureResources
-#      - com.eternalfairy.server.RateLimitingKt.configureRateLimiting
-#      - com.eternalfairy.PostgresKt.configurePostgres
-#      - com.eternalfairy.server.ExposedKt.configureExposed
-#      - com.eternalfairy.server.RequestValidationKt.configureRequestValidation
-#      - com.eternalfairy.server.RoutingKt.configureRouting
-#      - com.eternalfairy.MainKt.configureDependencies
-      - com.eternalfairy.ApplicationKt.module
-
-aws:
-  cognitoClientAppId: ${COGNITO_CLIENT_APP_ID}
-  cognitoClientAppSecret: ${COGNITO_CLIENT_APP_SECRET}
+      - DIKt.configureDependencyInjection
+      - server.SerializationKt.configureSerialization
+      - server.ExposedKt.configureExposed
+      - server.security.SecurityKt.configureSecurity
+      - server.routes.AuthRoutesKt.authRoutes
+      - server.routes.ActivityRoutesKt.activityRoutes
+      - server.routes.DayRoutesKt.dayRoutes
+      - server.routes.GoalRoutesKt.goalRoutes
+      - server.routes.TaskRoutesKt.taskRoutes
+      - server.routes.UserProfileRoutesKt.userProfileRoutes
+      - server.routes.UserRoutesKt.userRoutes
 
 db:
   url: ${DATABASE_URL}

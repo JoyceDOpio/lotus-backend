@@ -17,3 +17,5 @@
 *.properties
 .kotlinq/
 .env
+Procfile
+system.properties

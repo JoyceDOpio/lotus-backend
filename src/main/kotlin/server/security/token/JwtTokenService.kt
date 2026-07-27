@@ -1,8 +1,7 @@
-package com.eternalfairy.server.security.token
+package server.security.token
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.eternalfairy.auth.token.TokenConfig
 import java.util.Date
 
 class JwtTokenService: TokenService {
